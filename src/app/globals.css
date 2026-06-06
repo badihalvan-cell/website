@@ -1,26 +1,275 @@
 @import "tailwindcss";
 
+/* Class-based dark mode (toggle by adding `dark` class to <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Light theme — premium glass (purple/pink identity) */
+  --background: #f5f3fc;
+  --background-2: #ece8f8;
+  --foreground: #14102a;
+  --muted: #5d5878;
+  --card: rgba(255, 255, 255, 0.74);
+  --card-solid: #ffffff;
+  --border: rgba(30, 20, 60, 0.10);
+  --primary: #7c3aed;
+  --primary-fg: #ffffff;
+  --accent: #db2777;
+  --ring: #7c3aed;
+  --success: #059669;
+  --danger: #e11d48;
+  --warning: #d97706;
+  --glass-blur: 18px;
+}
+
+.dark {
+  /* Dark theme — matches landing page (#0d0a1e) */
+  --background: #0d0a1e;
+  --background-2: #100c24;
+  --foreground: #f3f1fb;
+  --muted: #a39fc0;
+  --card: rgba(26, 21, 52, 0.55);
+  --card-solid: #161031;
+  --border: rgba(255, 255, 255, 0.10);
+  --primary: #b58bff;
+  --primary-fg: #14091f;
+  --accent: #ff7eb6;
+  --ring: #b58bff;
+  --success: #34d399;
+  --danger: #fb7185;
+  --warning: #fbbf24;
+  --glass-blur: 16px;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-background-2: var(--background-2);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-card-solid: var(--card-solid);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), "Arial Narrow", Impact, sans-serif;
+  --radius-xl2: 1.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Type scale + roles ------------------------------------------------------ */
+
+/* Body (Hanken Grotesk): light-on-dark needs a touch more leading + tracking. */
+body {
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  font-kerning: normal;
+}
+
+/* Display (Big Shoulders Display): condensed poster face for major headings. */
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+}
+
+h3 {
+  font-weight: 600;
+}
+
+/* Even line lengths on headings, fewer orphans in prose. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Ambient gradient backdrop */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60rem 40rem at 80% -10%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 60%),
+    radial-gradient(50rem 40rem at -10% 20%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%);
+  pointer-events: none;
+}
+
+@layer utilities {
+  .glass {
+    background: var(--card);
+    backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    border: 1px solid var(--border);
+  }
+  .glass-strong {
+    background: color-mix(in srgb, var(--card-solid) 82%, transparent);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--border);
+  }
+  .text-muted {
+    color: var(--muted);
+  }
+  /* Single committed brand color for emphasis (no gradient text — AI tell). */
+  .gradient-text {
+    color: var(--primary);
+  }
+  .gradient-primary {
+    background: linear-gradient(100deg, var(--primary), var(--accent));
+  }
+  .card-hover {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 50px -20px color-mix(in srgb, var(--primary) 45%, transparent);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--primary) 50%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 22s linear infinite;
+}
+
+/* Vertical marquee for the auth photo wall */
+@keyframes vmarquee {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+.animate-vmarquee {
+  animation: vmarquee 32s linear infinite;
+}
+.animate-vmarquee-rev {
+  animation: vmarquee 38s linear infinite reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-vmarquee,
+  .animate-vmarquee-rev {
+    animation: none;
+  }
+}
+
+/* ---- Magnetic hero: cursor-tracked mesh + ambient drift ---- */
+@property --px {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --py {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 32%;
+}
+
+.hero-stage {
+  --px: 50%;
+  --py: 32%;
+}
+
+.hero-mesh {
+  background:
+    radial-gradient(38rem 38rem at var(--px) var(--py),
+      color-mix(in srgb, var(--primary) 40%, transparent), transparent 60%),
+    radial-gradient(30rem 30rem at calc(100% - var(--px)) calc(100% - var(--py)),
+      color-mix(in srgb, var(--accent) 32%, transparent), transparent 62%);
+  transition: --px 0.3s ease-out, --py 0.3s ease-out;
+  mix-blend-mode: screen;
+}
+
+.hero-drift {
+  background:
+    radial-gradient(24rem 24rem at 20% 30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    radial-gradient(26rem 26rem at 80% 72%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 60%);
+  mix-blend-mode: screen;
+  opacity: 0.65;
+  animation: heroDrift 18s ease-in-out infinite alternate;
+}
+
+@keyframes heroDrift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-drift {
+    animation: none;
+  }
+  .hero-mesh {
+    transition: none;
+  }
 }

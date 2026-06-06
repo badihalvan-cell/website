@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("CUSTOMER") // CUSTOMER | ADMIN
+  phone        String?
+  createdAt    DateTime  @default(now())
+  addresses    Address[]
+  orders       Order[]
+  reviews      Review[]
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String   // Ev, İş vb.
+  fullName  String
+  phone     String
+  city      String
+  district  String
+  line      String
+  zip       String?
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String
+  slug     String    @unique
+  products Product[]
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  name        String
+  slug        String      @unique
+  description String
+  price       Float
+  stock       Int         @default(0)
+  images      String      @default("") // JSON array of urls
+  phoneModels String      @default("") // JSON array
+  categoryId  String?
+  category    Category?   @relation(fields: [categoryId], references: [id])
+  featured    Boolean     @default(false)
+  isActive    Boolean     @default(true)
+  designUrl   String?     // flat artwork for model-aware mockups (auto-published products)
+  baseColor   String      @default("#111827")
+  ratingAvg   Float       @default(0)
+  ratingCount Int         @default(0)
+  createdAt   DateTime    @default(now())
+  reviews     Review[]
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderNo        String      @unique
+  userId         String?
+  user           User?       @relation(fields: [userId], references: [id])
+  addressId      String?
+  address        Address?    @relation(fields: [addressId], references: [id])
+  // Snapshot of shipping info (in case address is deleted)
+  shipName       String
+  shipPhone      String
+  shipCity       String
+  shipDistrict   String
+  shipLine       String
+  subtotal       Float
+  shippingFee    Float       @default(0)
+  total          Float
+  status         String      @default("PENDING") // PENDING|PAID|PREPARING|SHIPPED|DELIVERED|CANCELLED
+  paymentMethod  String      @default("DEMO")
+  trackingNumber String?
+  carrier        String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  items          OrderItem[]
+}
+
+model OrderItem {
+  id             String        @id @default(cuid())
+  orderId        String
+  order          Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product?      @relation(fields: [productId], references: [id])
+  name           String
+  qty            Int
+  unitPrice      Float
+  image          String?
+  customDesignId String?
+  customDesign   CustomDesign? @relation(fields: [customDesignId], references: [id])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  authorName String
+  rating     Int
+  comment    String
+  isApproved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model CustomDesign {
+  id            String      @id @default(cuid())
+  userId        String?
+  basePhoneModel String
+  baseColor     String      @default("#111827")
+  imageUrl      String?
+  overlays      String      @default("[]") // JSON: text/image elements with position
+  previewUrl    String?
+  price         Float       @default(199)
+  createdAt     DateTime    @default(now())
+  orderItems    OrderItem[]
+}
+
+model PopupAd {
+  id        String   @id @default(cuid())
+  title     String
+  text      String   @default("")
+  imageUrl  String?
+  linkUrl   String?
+  linkLabel String   @default("Keşfet")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model SiteSetting {
+  key   String @id
+  value String
+}
